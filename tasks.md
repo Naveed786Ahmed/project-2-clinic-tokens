@@ -1,6 +1,6 @@
 # tasks.md: small steps in order
 
-Write 5 to 8 tasks. Each one needs its rule numbers and a check.
+Write 5 to 9 tasks. Each one needs its rule numbers and a check.
 
 - [x] Task 1 (R1, R2, R3, R4, R6): Implement `createClinic()` and `book()` in `logic.js`. Trim name/phone, require non-empty values, block duplicate waiting phone, enforce the 20 non-cancelled-token limit (default 20, configurable), assign tokens starting at 1 and increasing by 1, never reuse cancelled numbers, and return clear `{ ok: false, error }` refusals without changing state. Check: run `tests.html` and confirm T1, T2, T3, T4 pass (and refusals include clear messages).
 
@@ -14,4 +14,8 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
 
 - [x] Task 6 (R7, R6): Add `localStorage` persistence in `ui.js`. Load the complete token list on page start (`clinicTokens` key), pass it to `createClinic({ tokens })`, and save the complete token list after every successful change. Handle missing/corrupted storage safely (start empty, no crash). Check: create tokens, refresh the page, confirm the same list/statuses appear; perform a refused action then refresh and confirm data did not change unexpectedly.
 
-- [x] Task 7 (R1-R7): Final verification and cleanup pass. Confirm no app logic touches DOM/storage in `logic.js`, scripts load with normal script tags, and no test files/given tests were modified. Add our own tests at the bottom of `tests.js` only if required by the course/client change stage. Check: run `tests.html` (all given tests pass) and do a full manual walkthrough for R1-R7 including edge cases (whitespace-only input, duplicate waiting phone, limit 20, cancel invalid states, call-next gap, refresh restore, numbering continues).
+- [ ] Task 7 (R8, R4, R5, R6, R7): Implement `skip(token)` and the `skipped` status in `logic.js`. Add `skipped` to the allowed statuses for restore, allow only called tokens to be skipped, make `cancel()` refuse skipped tokens, and confirm `callNext()` ignores skipped tokens. Add R8 tests at the bottom of `tests.js` using the approved messages, limit and rebooking rules. Check: run `tests.html` and confirm T1-T8 still pass plus the new R8 tests; manually restore a skipped token and book again to confirm numbering continues at highest + 1.
+
+- [ ] Task 8 (R8, R6, R7): Add the Skip action for called tokens and the `skipped` status display in `ui.js`. Wire the skip button to `skip(token)`, show clear success/refusal messages, and save the complete token list after a successful skip without saving refused actions. Check: open `index.html`, call then skip a token, confirm the status and message; refresh and confirm the skipped token restores; try skipping waiting/cancelled/skipped tokens and confirm clear messages with no state change.
+
+- [ ] Task 9 (R1-R8): Final verification and cleanup pass. Confirm no app logic touches DOM/storage in `logic.js`, scripts load with normal script tags, and no test files/given tests T1-T8 were modified. Add our own tests at the bottom of `tests.js` only if required by the course/client change stage. Check: run `tests.html` (all given tests plus R8 tests pass) and do a full manual walkthrough for R1-R8 including edge cases (whitespace-only input, duplicate waiting phone, limit 20 including skipped, cancel/skip invalid states, call-next gap with skipped tokens, refresh restore including skipped, numbering continues, and same phone rebooking after skip).
