@@ -1,8 +1,295 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Clinic Tokens</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic Tokens</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1f2a2e;
+      --muted: #5f6f75;
+      --border: #d9e2df;
+      --primary: #176b57;
+      --primary-dark: #105243;
+      --danger: #b3261e;
+      --danger-bg: #fdecea;
+      --success: #166534;
+      --success-bg: #e8f5ec;
+      --info: #334155;
+      --info-bg: #eef2f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .clinic {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    .clinic__header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .clinic__header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    .message {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--info-bg);
+      color: var(--info);
+    }
+
+    .message:empty {
+      display: none;
+    }
+
+    .message--success {
+      background: var(--success-bg);
+      border-color: #b7dfc4;
+      color: var(--success);
+    }
+
+    .message--error {
+      background: var(--danger-bg);
+      border-color: #f3b8b3;
+      color: var(--danger);
+    }
+
+    .card {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    .book-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .field input:focus {
+      outline: 2px solid #9fd3c4;
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    .button {
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .button:hover {
+      background: var(--primary-dark);
+    }
+
+    .button:focus {
+      outline: 2px solid #9fd3c4;
+      outline-offset: 2px;
+    }
+
+    .call-next {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .call-next h2 {
+      margin: 0;
+    }
+
+    .call-next p {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status--waiting {
+      background: #fff4d6;
+      color: #8a5a00;
+    }
+
+    .status--called {
+      background: #e3f2fd;
+      color: #0b5cad;
+    }
+
+    .status--cancelled {
+      background: #f1f3f4;
+      color: #5f6368;
+    }
+
+    .button--cancel {
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .button--cancel:hover {
+      background: var(--danger-bg);
+    }
+
+    @media (max-width: 700px) {
+      .book-form {
+        grid-template-columns: 1fr;
+      }
+
+      .book-form .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
 <body>
-  <h1>Clinic Tokens</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <main class="clinic">
+    <header class="clinic__header">
+      <h1>Clinic Tokens</h1>
+      <p>Book patients and call them in order.</p>
+    </header>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section class="card" aria-labelledby="book-heading">
+      <h2 id="book-heading">Book a token</h2>
+      <form id="book-form" class="book-form">
+        <div class="field">
+          <label for="patient-name">Patient name</label>
+          <input id="patient-name" name="name" type="text" autocomplete="off" placeholder="e.g. Ali">
+        </div>
+        <div class="field">
+          <label for="patient-phone">Phone number</label>
+          <input id="patient-phone" name="phone" type="text" autocomplete="off" placeholder="e.g. 0300-1234567">
+        </div>
+        <button class="button" type="submit">Book token</button>
+      </form>
+    </section>
+
+    <section class="card call-next" aria-labelledby="queue-heading">
+      <div>
+        <h2 id="queue-heading">Queue</h2>
+        <p>Call the lowest waiting token.</p>
+      </div>
+      <button id="call-next" class="button" type="button">Call Next</button>
+    </section>
+
+    <section class="card" aria-labelledby="tokens-heading">
+      <h2 id="tokens-heading">Token list</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col">Name</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="token-list"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
