@@ -75,8 +75,17 @@ function renderTokens() {
       cancelButton.type = "button";
       cancelButton.className = "button button--cancel";
       cancelButton.dataset.token = item.token;
+      cancelButton.dataset.action = "cancel";
       cancelButton.textContent = "Cancel";
       actionCell.appendChild(cancelButton);
+    } else if (item.status === "called") {
+      const skipButton = document.createElement("button");
+      skipButton.type = "button";
+      skipButton.className = "button button--skip";
+      skipButton.dataset.token = item.token;
+      skipButton.dataset.action = "skip";
+      skipButton.textContent = "Skip";
+      actionCell.appendChild(skipButton);
     } else {
       actionCell.textContent = "-";
     }
@@ -124,18 +133,19 @@ callNextButton.addEventListener("click", () => {
 });
 
 tokenList.addEventListener("click", event => {
-  const cancelButton = event.target.closest("button[data-token]");
-  if (!cancelButton) return;
+  const actionButton = event.target.closest("button[data-token]");
+  if (!actionButton) return;
 
-  const token = Number(cancelButton.dataset.token);
-  const result = clinic.cancel(token);
+  const token = Number(actionButton.dataset.token);
+  const isSkip = actionButton.dataset.action === "skip";
+  const result = isSkip ? clinic.skip(token) : clinic.cancel(token);
 
   if (!result.ok) {
     showMessage(result.error, "error");
     return;
   }
 
-  showMessage("Token " + token + " cancelled.", "success");
+  showMessage("Token " + token + (isSkip ? " skipped." : " cancelled."), "success");
   saveTokens();
   renderTokens();
 });

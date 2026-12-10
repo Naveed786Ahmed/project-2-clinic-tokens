@@ -1,7 +1,7 @@
 // logic.js: clinic rules only. No DOM or localStorage access.
 
 function createClinic({ limit = 20, tokens = [] } = {}) {
-  const allowedStatuses = ["waiting", "called", "cancelled"];
+  const allowedStatuses = ["waiting", "called", "cancelled", "skipped"];
   const seenNumbers = new Set();
   const savedTokens = Array.isArray(tokens) ? tokens : null;
   const isValidToken = item => {
@@ -90,8 +90,30 @@ function createClinic({ limit = 20, tokens = [] } = {}) {
     if (item.status === "cancelled") {
       return { ok: false, error: "Token already cancelled." };
     }
+    if (item.status === "skipped") {
+      return { ok: false, error: "Token already skipped." };
+    }
 
     item.status = "cancelled";
+    return { ok: true };
+  }
+
+  function skip(token) {
+    const item = state.tokens.find(entry => entry.token === token);
+    if (!item) {
+      return { ok: false, error: "Token not found." };
+    }
+    if (item.status === "waiting") {
+      return { ok: false, error: "Only a called patient can be skipped." };
+    }
+    if (item.status === "cancelled") {
+      return { ok: false, error: "Token already cancelled." };
+    }
+    if (item.status === "skipped") {
+      return { ok: false, error: "Token already skipped." };
+    }
+
+    item.status = "skipped";
     return { ok: true };
   }
 
@@ -115,5 +137,5 @@ function createClinic({ limit = 20, tokens = [] } = {}) {
     return state.tokens.map(item => ({ ...item }));
   }
 
-  return { book, cancel, callNext, getTokens };
+  return { book, cancel, skip, callNext, getTokens };
 }

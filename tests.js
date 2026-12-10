@@ -29,4 +29,47 @@ test("T8 (R6) Nobody waiting gives a clear message", () => {
 });
 
 // MY TESTS (write these after the client change)
-// test("T9 (R8) ...", () => { ... });
+
+test("T9 (R8) Skipping a called token marks it skipped and keeps its details", () => {
+  const c = clinic(2); c.callNext(); const before = c.getTokens().find(x => x.token === 1);
+  accepted(c.skip(1)); const after = c.getTokens().find(x => x.token === 1);
+  equal(after.status, "skipped", "Status"); equal(after.token, before.token, "Token"); equal(after.name, before.name, "Name"); equal(after.phone, before.phone, "Phone");
+});
+test("T10 (R8, R6) Skipping a waiting token is refused with a clear message", () => {
+  const c = clinic(2); const before = JSON.stringify(c.getTokens());
+  const r = c.skip(1); refused(r); equal(r.error, "Only a called patient can be skipped.", "Error");
+  equal(JSON.stringify(c.getTokens()), before, "Tokens unchanged");
+});
+test("T11 (R8, R6) Skipping a cancelled token is refused and changes nothing", () => {
+  const c = clinic(2); c.cancel(1); const before = JSON.stringify(c.getTokens());
+  const r = c.skip(1); refused(r); equal(r.error, "Token already cancelled.", "Error");
+  equal(JSON.stringify(c.getTokens()), before, "Tokens unchanged");
+});
+test("T12 (R8, R6) Skipping a missing token is refused and changes nothing", () => {
+  const c = clinic(2); const before = JSON.stringify(c.getTokens());
+  const r = c.skip(99); refused(r); equal(r.error, "Token not found.", "Error");
+  equal(JSON.stringify(c.getTokens()), before, "Tokens unchanged");
+});
+test("T13 (R8, R6) Skipping an already skipped token is refused", () => {
+  const c = clinic(2); c.callNext(); accepted(c.skip(1)); const before = JSON.stringify(c.getTokens());
+  const r = c.skip(1); refused(r); equal(r.error, "Token already skipped.", "Error");
+  equal(JSON.stringify(c.getTokens()), before, "Tokens unchanged");
+});
+test("T14 (R5, R8) Call next ignores skipped tokens", () => {
+  const c = clinic(3); c.callNext(); accepted(c.skip(1));
+  const r = c.callNext(); accepted(r); equal(r.token, 2, "Token");
+  equal(statusOf(c, 1), "skipped", "Skipped status"); equal(statusOf(c, 2), "called", "Status");
+});
+test("T15 (R2, R3, R8) A skipped phone can book again and skipped tokens count toward the limit", () => {
+  const c = clinic(2); c.callNext(); accepted(c.skip(1));
+  const again = c.book(p(1)); accepted(again); equal(again.token, 3, "Token");
+  refused(c.book(p(4)), "Booking when full"); equal(c.getTokens().length, 3, "Number of tokens");
+});
+test("T16 (R7, R8) Restored skipped tokens keep their status and numbering continues", () => {
+  const c = createClinic({ limit: 3, tokens: [
+    { token: 1, name: "Gone", phone: "0300-1", status: "skipped" },
+    { token: 2, name: "Here", phone: "0300-2", status: "waiting" }
+  ] });
+  equal(statusOf(c, 1), "skipped", "Restored status");
+  const r = c.book({ name: "Next", phone: "0300-3" }); accepted(r); equal(r.token, 3, "Token");
+});
