@@ -24,7 +24,8 @@
 - When something is refused, return `{ ok: false, error: "clear message" }`
 
 ## My rules (add 3 to 5 of your own)
-Write rules about HOW AI should work, not new features.
--
--
--
+- Before implementing a task, inspect the relevant existing files and understand how they work.
+- Keep the code simple, readable and limited to the requirements in spec.md.
+- Do not change existing function names, return formats or behavior expected by tests.
+- Handle errors explicitly and avoid changing application state when an operation is refused.
+- After each task, explain what changed and provide exact steps to verify it.
